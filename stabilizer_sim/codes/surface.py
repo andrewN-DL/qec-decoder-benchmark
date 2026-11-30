@@ -24,18 +24,20 @@ class SurfaceCode(Code):
             true_noise,
             assumed_noise,
             show_errors=False,
+            boundary_noise_diff_true=1,
+            boundary_noise_diff_assumed=1,
     ):
         pxt, pyt, pzt, pmt = tuple(true_noise)
         pxa, pya, pza, pma = tuple(assumed_noise)
 
-        matching_graph = so.build_matching_graph(self.dist, rounds, pxa, pya, pza, pma)
+        matching_graph = so.build_matching_graph(self.dist, rounds, pxa, pya, pza, pma, boundary_noise_diff_assumed)
 
         # TODO: Implement or remove (Test)
         result = 0
         errors = [0, 0]
 
         for _ in range(shots):
-            shot_res = self.run_shot(rounds, pxt, pyt, pzt, pmt, matching_graph)
+            shot_res = self.run_shot(rounds, pxt, pyt, pzt, pmt, boundary_noise_diff_true, matching_graph)
 
             result += shot_res[0][0]
             errors[0] += shot_res[0][1][0]
@@ -54,6 +56,7 @@ class SurfaceCode(Code):
         py,
         pz,
         pm,
+        boundary_noise_diff,
         matching_graph
     ):
 
@@ -82,6 +85,7 @@ class SurfaceCode(Code):
                                                     py,
                                                     pz,
                                                     pm,
+                                                    boundary_noise_diff,
                                                 )
 
             face_syndrome.append(face_syndrome_t)
@@ -121,7 +125,12 @@ class SurfaceCode(Code):
             py,
             pz,
             pm,
+            boundary_noise_diff,
         ):
+
+        noise_h /= boundary_noise_diff
+        noise_h[1:-1, 1:-1] *= boundary_noise_diff
+
          # Apply for X or Y
         x_noise_v = np.argwhere(noise_v < px + py)
         x_noise_h = np.argwhere(noise_h < px + py)

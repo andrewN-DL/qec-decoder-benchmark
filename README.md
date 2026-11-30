@@ -13,23 +13,37 @@ How does logical error rate change when a decoder's assumed noise model differs 
 - **3-qubit repetition code:** bit-flip noise, syndrome extraction, decoding, and logical-error-rate estimation.
 - **9-qubit Shor code:** stabiliser definitions, phenomoligical Pauli noise, physical error tracking, syndrome extraction, and decoding experiments.
 - **Toric code:** Memory experiment with stabiliser structure and space-time matching-based decoding, extending the project to a topological QECC. Phenomological Pauli noise. Threshold estimation.
-- **Unrotated surface code:** Memory experiment with stabiliser structure and space-time matching-based decoding. Phenomological noise. Threshold estimation.
+- **Unrotated surface code:** Memory experiments with stabiliser structure and space-time matching-based decoding and phenomological noise. Threshold estimation.
 - **Repeated syndrome extraction:** multiple noisy measurement rounds, detector-event generation, and space-time decoding.
 - **MWPM decoding:** construction of weighted matching graphs and integration with PyMatching.
 
-## Validation and Experiments
+## Validation
 
 - Compared the single-round repetition-code logical error rate against the analytical majority-vote result:
 
   $$ P_L = 3p^2 - 2p^3 $$
 
   ![Repetition-code logical error rate](figs/3bit_px.png)
-- Investigated the effects of physical bit-flip noise and syndrome-measurement noise on decoding performance.
-- Explored space-time decoding graphs, detector events, and boundary handling.
-- Extended the implementation from a repetition code to the Shor, toric, and surface codes.
-- Estimated threshold of surface code under phenomological noise (~1.4%)
 
-  ![Repetition-code logical error rate](figs/surface_d_depol_logic_error.png)
+- Ensured all decoding results fell within code space (with addition of final perfect syndrome measurement)
+
+## Experiments
+- Investigated the effects of physical bit-flip noise and syndrome-measurement noise on decoding performance.
+
+**Estimated threshold of surface code under phenomological noise (~1.7%)**
+
+  ![Repetition-code logical error rate](figs/surface_threshold.png)
+
+**Investigated degredation in successful decoding under incorrect noise assumptions**
+- Incorrect measurement probability
+  
+  ![Measurement mismatch](figs/surface_noise_meas_mismatch_diffs.png)
+
+- Homogenous noise vs difference between bulk and boundaries
+
+    ![Distribution mismatch](figs/surface_noise_boundary_diffs.png)
+
+
 
 ## In Progress
 

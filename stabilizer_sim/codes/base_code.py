@@ -6,6 +6,7 @@ class Code:
         self.verbose = verbose
         self.rng = np.random.default_rng(seed)
 
+    # TODO: Not using anymore, remove from codes
     def get_syndrome_bit(self, state, stabilizer):
         bit = 0
         for comp in zip(state, stabilizer):

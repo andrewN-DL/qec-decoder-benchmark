@@ -4,7 +4,7 @@ import numpy as np
 from pymatching import Matching
 
 
-def build_matching_graph(distance, rounds, px, py, pz, pm):
+def build_matching_graph(distance, rounds, px, py, pz, pm, boundary_noise_diff=1):
     """
     For now assuming a square graph
     """
@@ -33,6 +33,10 @@ def build_matching_graph(distance, rounds, px, py, pz, pm):
     weightz = -np.log(pz/(1-pz))
     weightm = -np.log(pm/(1-pm))
 
+    pxb, pzb = px*boundary_noise_diff, pz*boundary_noise_diff
+    weightxb = -np.log(pxb/(1-pxb))
+    weightzb = -np.log(pzb/(1-pzb))
+
     # Face operator boundaries along smooth edges
     # Vertex operator boundaries along rough edges
 
@@ -57,10 +61,15 @@ def build_matching_graph(distance, rounds, px, py, pz, pm):
                     org = r*num_face_stabilizers + vd*h_dist_face + hd
                     dest = org + h_dist_face
 
-                    matching.add_edge(org, dest, weight=weightx)
+                    # Adding inhomogenous noise around edges
+                    if hd in [0, h_dist_face - 1]:
+                        matching.add_edge(org, dest, weight=weightxb)
+                    else:
+                        matching.add_edge(org, dest, weight=weightx)
+
                 if vd in [0, v_dist_face - 1]:
 
-                    matching.add_boundary_edge(r*num_face_stabilizers + vd*h_dist_face + hd, weight=weightx)
+                    matching.add_boundary_edge(r*num_face_stabilizers + vd*h_dist_face + hd, weight=weightxb)
 
         for vd in range(v_dist_vert):
             for hd in range(h_dist_vert):
@@ -70,14 +79,19 @@ def build_matching_graph(distance, rounds, px, py, pz, pm):
                     org = r*num_vert_stabilizers + vd*h_dist_vert + hd + num_detectors_face
                     dest = org + 1
 
-                    matching.add_edge(org, dest, weight=weightz)
+                    # Adding inhomogenous noise around edges
+                    if vd in [0, v_dist_vert -1]:
+                        matching.add_edge(org, dest, weight=weightzb)
+                    else:
+                        matching.add_edge(org, dest, weight=weightz)
+
                 if vd < v_dist_vert - 1:
                     org = r*num_vert_stabilizers + vd*h_dist_vert + hd + num_detectors_face
                     dest = org + h_dist_vert
 
                     matching.add_edge(org, dest, weight=weightz)
                 if hd in [0, h_dist_vert - 1]:
-                    matching.add_boundary_edge(r*num_vert_stabilizers + vd*h_dist_vert + hd + num_detectors_face, weight=weightz)
+                    matching.add_boundary_edge(r*num_vert_stabilizers + vd*h_dist_vert + hd + num_detectors_face, weight=weightzb)
             
             
             # Adding measurement edges (currently no time boundry TODO)
