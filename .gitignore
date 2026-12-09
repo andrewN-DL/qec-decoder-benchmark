@@ -235,3 +235,5 @@ initial_code.ipynb
 *.toc
 *.pdf
 experiments/state/data
+*.csv
+figs/surface/old/*
