@@ -17,35 +17,33 @@ How does logical error rate change when a decoder's assumed noise model differs 
 - **Repeated syndrome extraction:** multiple noisy measurement rounds, detector-event generation, and space-time decoding.
 - **MWPM decoding:** construction of weighted matching graphs and integration with PyMatching.
 
-## Validation
-
-- Compared the single-round repetition-code logical error rate against the analytical majority-vote result:
-
-  $$ P_L = 3p^2 - 2p^3 $$
-
-  ![Repetition-code logical error rate](figs/three_bit/3bit_px.png)
-
-- Ensured all decoding results fell within code space (with addition of final perfect syndrome measurement)
-- Compared against similar experiments on stim
-
 ## Experiments
 - Investigated the effects of physical bit-flip noise and syndrome-measurement noise on decoding performance.
 
 **Estimated threshold of surface code under phenomological noise (~3.8%)**
 
-  ![Surface code logical error rate depolarising noise](figs/surface/depol_threshold/loglog.png)
+  <!-- ![Surface code logical error rate depolarising noise](figs/surface/depol_threshold/loglog.png) -->
 
-  Noise model used: phenomological $p_X = p_Y = p_Z = p/3, p_M = p$
+
+  <img src="figs/surface/depol_threshold/loglog.png" alt="Surface code logical error rate depolarising noise" width="600"/>
+
+  *Noise model used: phenomological depolarising: $p_X = p_Y = p_Z = p/3, p_M = p$*
 
 **Estimated threshold of surface code under phenomological bit-flip noise (~3%)**
 
-  ![Repetition-code logical error rate](figs/surface/bitflip_threshold/loglog.png)
 
-  Noise model used: phenomological $p_X = p, p_Y = p_Z =0, p_M = p$
+  <img src="figs/surface/bitflip_threshold/loglog.png" alt="Surface code logical error rate bitflip" width="600"/>
 
-  This matches the threshold found numerically in the following source: Wang, C, J. Harrington, and J. Preskill (2003), “Confinement-Higgs transition in a disordered gauge theory and the accuracy threshold for quantum memory,” Annals of Physics 303, 31–58.
+  *Noise model used: phenomological bitflip: $p_X = p, p_Y = p_Z =0, p_M = p$*
 
-  Barbara M. Terhal (2015), "Quantum Error Correction for Quantum Memories," Rev. Mod. Phys. 87, 307 
+
+  <!-- ![Repetition-code logical error rate](figs/surface/bitflip_threshold/loglog.png) -->
+
+
+
+This matches the threshold found numerically in the following sources: 
+- Wang, C, J. Harrington, and J. Preskill (2003), “Confinement-Higgs transition in a disordered gauge theory and the accuracy threshold for quantum memory,” Annals of Physics 303, 31–58.
+- Barbara M. Terhal (2015), "Quantum Error Correction for Quantum Memories," Rev. Mod. Phys. 87, 307 
 
 
 
@@ -79,6 +77,16 @@ homogenous
 4. Matched versus ignorant. This time ratios much higher for x<1. Up to 4 for d=5, 3 for d=9. low ratios for x>1. Initially rises then falls as probs get close to saturation
 5. calibration: also significant rises, especially for x>1. up to 4 times higher for x=10. Slightly lower for x<1
 
+## Validation
+
+- Compared the single-round repetition-code logical error rate against the analytical majority-vote result:
+
+  $$ P_L = 3p^2 - 2p^3 $$
+
+  ![Repetition-code logical error rate](figs/three_bit/3bit_px.png)
+
+- Ensured all decoding results fell within code space (with addition of final perfect syndrome measurement)
+- Compared against similar experiments for unrotated surface code using stim
 
 
 ## In Progress
@@ -98,4 +106,6 @@ homogenous
 
 ## Project Direction
 
-The next stage is to continue establishing how decoding performance degrades under noise-model mismatch. Aiming to build a reproducible benchmark with clearly defined metrics, controlled experiments, and comparisons against established decoding methods. Implement circuit-level noise aligning with standards uning in these experiments (state preperation, gate noise)
+The next stage is to continue establishing how decoding performance degrades under noise-model mismatch. Aiming to build a reproducible benchmark with clearly defined metrics, controlled experiments, and comparisons against established decoding methods. 
+- Implement circuit-level noise aligning with standards uning in these experiments (state preperation, gate noise)
+- Implement SD6 noise e.g. from https://arxiv.org/pdf/2108.10457
