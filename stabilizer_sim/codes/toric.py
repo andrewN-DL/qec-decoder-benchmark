@@ -42,17 +42,13 @@ class ToricCode(Code):
             'measure_stabs': []
         }
 
-        result = {
-            'no_error': 0,
-            'logical': 0,
-            'outside': 0
-        }
+        result = 0
 
         for _ in range(shots):
-            st = time.time()
+            # st = time.time()
             shot_res = self.run_round(rounds, px, py, pz, pm, matching_graph)
-            result[shot_res[0][0]] += 1
-            self.times['shot'].append(time.time() - st)
+            result += shot_res[0][0]
+            # self.times['shot'].append(time.time() - st)
 
         # for k, v in self.times.items():
         #     print(k, np.mean(v))
@@ -61,7 +57,8 @@ class ToricCode(Code):
         if show_errors:
             return shot_res 
 
-        return {k: v/shots for k, v in result.items()}
+        return result/shots
+        # return {k: v/shots for k, v in result.items()}
 
     def run_round(
         self,
@@ -79,16 +76,16 @@ class ToricCode(Code):
         z_syndrome = []
 
         # Generating noise
-        t = time.time()
+        # t = time.time()
         x_noise_full = self.rng.random((rounds, 2*self.dist, self.dist))
         y_noise_full = self.rng.random((rounds, 2*self.dist, self.dist))
         z_noise_full = self.rng.random((rounds, 2*self.dist, self.dist))
 
         x_meas_noise_full = self.rng.random((rounds, self.dist, self.dist))
         z_meas_noise_full = self.rng.random((rounds, self.dist, self.dist))
-        self.times['noise_gen'].append(time.time() - t)
+        # self.times['noise_gen'].append(time.time() - t)
 
-        t = time.time()
+        # t = time.time()
 
 
         op_dim = [2* self.dist, self.dist]
@@ -98,11 +95,11 @@ class ToricCode(Code):
             y_noise = np.argwhere(y_noise_full[rnd] < py)
             z_noise = np.argwhere(z_noise_full[rnd] < pz)
 
-            t1 = time.time()
+            # t1 = time.time()
             o1, o2, o3 = o.X(op_dim, x_noise), o.Y(op_dim, y_noise), o.Z(op_dim, z_noise)
             
             state = state * o1 * o2 * o3
-            self.times['mult_ops'].append(time.time() - t1)
+            # self.times['mult_ops'].append(time.time() - t1)
 
             z_syndrome_t, x_syndrome_t = self.syndromes(state.ex, state.ez)
             
@@ -118,25 +115,25 @@ class ToricCode(Code):
         x_syndrome.append(x_syndrome_t.astype(int))
         z_syndrome.append(z_syndrome_t.astype(int))
 
-        self.times['get_synd'].append(time.time() - t)
+        # self.times['get_synd'].append(time.time() - t)
 
-        t = time.time()
+        # t = time.time()
         x_detections, z_detections = d.detect_changes(x_syndrome), d.detect_changes(z_syndrome)
-        self.times['det_conv'].append(time.time() - t)
+        # self.times['det_conv'].append(time.time() - t)
 
-        t = time.time()
+        # t = time.time()
         try:
-            print(np.array([x_detections, z_detections]).flatten(), type(np.array([x_detections, z_detections]).flatten()))
+            # print(np.array([x_detections, z_detections]).flatten(), type(np.array([x_detections, z_detections]).flatten()))
             matches = d.match_errors(matching_graph, np.array([x_detections, z_detections]))
         except Exception as e:
             print('Z\n', x_detections, '\n\nX \n' ,z_detections, '\n\n')
             print(x_meas_noise_full)
             raise e
-        self.times['matching'].append(time.time() - t)
+        # self.times['matching'].append(time.time() - t)
 
-        t = time.time()
+        # t = time.time()
         predicted_errors = to.extract_toric_predicted_errors(matches, self.dist, rounds)
-        self.times['pred_error'].append(time.time() - t)
+        # self.times['pred_error'].append(time.time() - t)
         
         if self.verbose:
             print('Z\n', x_detections, '\n\nX \n' ,z_detections, '\n\n')
@@ -148,9 +145,9 @@ class ToricCode(Code):
             for i in range(3):
                 print('  ',predicted_errors[1][2*i],'\n',  predicted_errors[1][2*i + 1])
 
-        t = time.time()
+        # t = time.time()
         error = self.check_error(state.ex, state.ez, predicted_errors)
-        self.times['check_error'].append(time.time() - t)
+        # self.times['check_error'].append(time.time() - t)
 
         return error, state, predicted_errors
 
@@ -189,46 +186,46 @@ class ToricCode(Code):
 
         # Checking if outside Normalizer
         # TODO: differentiate between logical error and outside code space
-        def meas_error_x(dist, state, i, j):
-            relevant_data_bits = [
-                state[2*i, j],
-                state[2*i, (j-1)%dist],
-                state[(2*i+1)%(2*dist), j],
-                state[(2*i-1) % (2*dist), j],
-                ]
+        # def meas_error_x(dist, state, i, j):
+        #     relevant_data_bits = [
+        #         state[2*i, j],
+        #         state[2*i, (j-1)%dist],
+        #         state[(2*i+1)%(2*dist), j],
+        #         state[(2*i-1) % (2*dist), j],
+        #         ]
 
-            parity = sum(relevant_data_bits) % 2
+        #     parity = sum(relevant_data_bits) % 2
 
-            return parity, relevant_data_bits
+        #     return parity, relevant_data_bits
         
-        for i1 in range(self.dist):
-            for j1 in range(self.dist):
-                r = meas_error_x(self.dist, combined_x, i1, j1)
-                if r[0] == 1:
-                    return 'outside', [], []
+        # for i1 in range(self.dist):
+        #     for j1 in range(self.dist):
+        #         r = meas_error_x(self.dist, combined_x, i1, j1)
+        #         if r[0] == 1:
+        #             return 'outside', [], []
 
         z_errors = predicted_errors[1]
         combined_z = np.array(z_errors ^ true_z_errors)
 
         # Checking if outside Normalizer
         # TODO: differentiate between logical error and outside code space
-        def meas_error_z(dist, state, i, j):
-            relevant_data_bits = [
-                state[(2*i+1)%(2*dist), j],
-                state[(2*i+1)%(2*dist), (j+1)%dist],
-                state[2*i, j],
-                state[(2*i+2) % (2*dist), j],
-                ]
+        # def meas_error_z(dist, state, i, j):
+        #     relevant_data_bits = [
+        #         state[(2*i+1)%(2*dist), j],
+        #         state[(2*i+1)%(2*dist), (j+1)%dist],
+        #         state[2*i, j],
+        #         state[(2*i+2) % (2*dist), j],
+        #         ]
 
-            parity = sum(relevant_data_bits) % 2
+        #     parity = sum(relevant_data_bits) % 2
 
-            return parity, relevant_data_bits
+        #     return parity, relevant_data_bits
         
-        for i in range(self.dist):
-            for j in range(self.dist):
-                r = meas_error_z(self.dist, combined_z, i, j)
-                if r[0] == 1:
-                    return 'outside', [], []
+        # for i in range(self.dist):
+        #     for j in range(self.dist):
+        #         r = meas_error_z(self.dist, combined_z, i, j)
+        #         if r[0] == 1:
+        #             return 'outside', [], []
 
         errors_x = [0, 0]
 
@@ -254,7 +251,4 @@ class ToricCode(Code):
             errors_z[1] = 1
             is_error = 1
 
-        if is_error:
-            return 'logical', errors_x, errors_z
-
-        return 'no_error', errors_x, errors_z
+        return is_error, errors_x, errors_z
